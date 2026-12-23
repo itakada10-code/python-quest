@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Character } from '../components/Character';
 import { XpBar } from '../components/XpBar';
 import { CHICK_XP, growthInfo } from '../data/character';
-import { WORLD_TITLE, stages } from '../data/stages';
+import { stages, worlds } from '../data/stages';
 import { localDateKey } from '../lib/date';
 import { currentStreak, growthOf, isCleared, isUnlocked } from '../lib/progress';
 import type { SaveData } from '../lib/storage';
@@ -24,12 +24,18 @@ export function Home({ save, onStart, onReset }: Props) {
     return list[Math.floor(Math.random() * list.length)];
   }, [growth]);
 
+  const cleared = stages.filter((s) => isCleared(save, s.id)).length;
+  const nextIndex = stages.findIndex((s) => !isCleared(save, s.id));
+  const currentWorld = worlds.find((w) => w.stages.some((s) => s.id === stages[nextIndex]?.id))?.id;
+
   const nextGoal =
     growth === 'egg'
       ? `あと ${CHICK_XP - save.xp} EXPでたまごがかえるよ`
       : growth === 'chick'
-        ? 'ボスをたおすと成体に育つよ'
-        : 'Lv1クリア！次の世界は準備中…';
+        ? 'Lv1のボスをたおすと成体に育つよ'
+        : cleared < stages.length
+          ? `全${stages.length}ステージ中 ${cleared} クリア！`
+          : '全ステージクリア！おめでとう！';
 
   return (
     <div className="screen home">
@@ -48,12 +54,31 @@ export function Home({ save, onStart, onReset }: Props) {
         <XpBar xp={save.xp} />
         <div className="goal">{nextGoal}</div>
         {!studiedToday && <div className="goal sub">今日はまだ学習していないよ。1問といて連続記録をのばそう！</div>}
+        {nextIndex >= 0 && (
+          <button type="button" className="primary" onClick={() => onStart(nextIndex)}>
+            {cleared === 0 ? 'はじめる' : 'つづきから'}（{stages[nextIndex].label} {stages[nextIndex].title}）▶
+          </button>
+        )}
       </section>
 
-      <section className="card">
-        <h2>{WORLD_TITLE}</h2>
+      <section className="card howto">
+        <h2>わからなくなったら</h2>
+        <p>
+          Claudeとの音声通話で「クエストの2の3がわからない」のように、ステージの番号を言って聞いてね。エラーが出たときは、ステージ画面の「Claudeに聞く」で質問文をコピーして、チャットに貼るのが確実だよ。
+        </p>
+      </section>
+
+      {worlds.map((w) => (
+      <details className="card world" key={w.id} open={w.id === currentWorld}>
+        <summary>
+          <span className="world-title">{w.title}</span>
+          <span className="world-topic">
+            {w.topic}・{w.stages.filter((s) => isCleared(save, s.id)).length}/{w.stages.length}
+          </span>
+        </summary>
         <ul className="stage-list">
-          {stages.map((s, i) => {
+          {w.stages.map((s) => {
+            const i = stages.indexOf(s);
             const cleared = isCleared(save, s.id);
             const unlocked = isUnlocked(save, stages, i);
             return (
@@ -72,7 +97,8 @@ export function Home({ save, onStart, onReset }: Props) {
             );
           })}
         </ul>
-      </section>
+      </details>
+      ))}
 
       <footer className="home-footer">
         {confirmReset ? (

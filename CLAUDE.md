@@ -116,6 +116,15 @@ public/icons/                   アプリのアイコン（ピヨ）
 - 1-2〜1-5 の全問を画面から通しでプレイ（判定ロジックはテスト済み。画面からは1-1とボスのみ確認）
 - 問題文・説明文が初心者にとって分かりやすいか（実際の学習者での確認）
 
+## 2026-12-23 の追加（Lv2〜Lv6）
+
+- Lv2 変数の森（変数・f文字列・input・int）／Lv3 分かれ道の洞窟（if）／Lv4 くり返しの塔（for・while）／Lv5 道具屋の町（リスト・辞書）／Lv6 魔法の神殿（関数・return・try）を追加。全35ステージ。問題文は `src/data/worlds/lv◯.ts`、一覧は `src/data/stages.ts`
+- `write.answer`（お手本。3回まちがえると見られる）、`write.mustUse`（出力が合っていても、お題の書き方を使っていないと正解にしない）、`inputs`（input() に順番に渡す文字）
+- `src/lib/harness.ts`：Python側の実行の仕組み。sys.monitoring で3秒の時間切れを入れ、無限ループを止める（Web Worker は使っていない）
+- 「Claudeに聞く」：ステージ・コード・エラーをまとめた質問文をコピーする（`components/AskClaude.tsx`、`lib/question.ts`）
+- `src/__tests__/lessons.test.ts`：全ステージの例・穴埋めの答え・お手本を、実際の Pyodide で動かして確かめる。ステージを足したら必ず `npm test`
+- 上の「仕様メモ」「次にやること」のうち、Lv1だけを前提にした記述は古い
+
 ## 次にやること（候補）
 
 1. Macとスマホ実機で一通りプレイし、文言・ボタンの大きさ・説明の量を調整する

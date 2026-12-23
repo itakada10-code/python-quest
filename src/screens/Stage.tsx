@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AskClaude } from '../components/AskClaude';
 import { CodeEditor } from '../components/CodeEditor';
 import { OutputPanel } from '../components/OutputPanel';
 import { RichText } from '../components/RichText';
@@ -7,7 +8,7 @@ import { useRunner } from '../components/useRunner';
 import type { GrowthStage } from '../data/character';
 import { BLANK, type Stage as StageData } from '../data/types';
 import { findHints } from '../lib/hints';
-import { expectedPreview, judgeOutput, type JudgeResult } from '../lib/judge';
+import { expectedPreview, judgeOutput, judgeWrite, type JudgeResult } from '../lib/judge';
 import { loadPython } from '../lib/pyodide';
 import type { StepPart } from '../lib/storage';
 
@@ -93,6 +94,19 @@ export function Stage({ stage, growth, done, onCorrect, onClear, onBack }: Props
   );
 }
 
+/** input() を使うステージで、打ちこまれる文字を見せる */
+function InputsNote({ inputs }: { inputs?: string[] }) {
+  if (!inputs) return null;
+  return (
+    <div className="inputs-note">
+      ⌨️ 入力される文字：
+      {inputs.map((v, i) => (
+        <code key={i}>{v}</code>
+      ))}
+    </div>
+  );
+}
+
 type Runner = ReturnType<typeof useRunner>;
 
 function ExplainStep({ stage, onNext }: { stage: StageData; onNext: () => void }) {
@@ -110,6 +124,7 @@ function ExplainStep({ stage, onNext }: { stage: StageData; onNext: () => void }
       <button type="button" className="primary" onClick={onNext}>
         例を見る ▶
       </button>
+      <AskClaude stage={stage} step="説明" />
     </section>
   );
 }
@@ -120,10 +135,12 @@ function ExampleStep({ stage, runner, onNext }: { stage: StageData; runner: Runn
       <h3>例を見てみよう</h3>
       <pre className="code-block">{stage.example.code}</pre>
       <p className="note">{stage.example.note}</p>
-      <button type="button" className="run" onClick={() => runner.run(stage.example.code)}>
+      <InputsNote inputs={stage.inputs} />
+      <button type="button" className="run" onClick={() => runner.run(stage.example.code, stage.inputs)}>
         ▶ 実行してみる
       </button>
       <OutputPanel status={runner.status} result={runner.result} />
+      <AskClaude stage={stage} step="例を見る" code={stage.example.code} result={runner.result} />
       <button type="button" className="primary" onClick={onNext}>
         穴埋め問題へ ▶
       </button>
@@ -160,7 +177,7 @@ function FillStep({
     const c = assemble();
     setCode(c);
     setVerdict(null);
-    const r = await runner.run(c);
+    const r = await runner.run(c, stage.inputs);
     if (!r) return;
     if (r.error) {
       setMisses((m) => m + 1);
@@ -198,6 +215,7 @@ function FillStep({
           </span>
         ))}
       </pre>
+      <InputsNote inputs={stage.inputs} />
       <button type="button" className="run" onClick={run}>
         ▶ 実行
       </button>
@@ -224,6 +242,7 @@ function FillStep({
           ))}
         </div>
       )}
+      <AskClaude stage={stage} step="穴埋め" code={assemble()} result={runner.result} />
       <button type="button" className="primary" disabled={!solved && !alreadyDone} onClick={onNext}>
         {solved || alreadyDone ? '自分で書いてみる ▶' : '正解すると次へ進めるよ'}
       </button>
@@ -249,15 +268,22 @@ function WriteStep({
   const [verdict, setVerdict] = useState<JudgeResult | null>(null);
   const [solved, setSolved] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
   const expected = expectedPreview(stage.write.judge);
 
   const run = async () => {
     setRanCode(code);
     setVerdict(null);
-    const r = await runner.run(code);
-    if (!r || r.error) return;
-    const v = judgeOutput(stage.write.judge, r.stdout);
+    const r = await runner.run(code, stage.inputs);
+    if (!r) return;
+    if (r.error) {
+      setMisses((m) => m + 1);
+      return;
+    }
+    const v = judgeWrite(stage.write, code, r.stdout);
     setVerdict(v);
+    if (!v.ok) setMisses((m) => m + 1);
     if (v.ok && !solved) {
       setSolved(true);
       onCorrect();
@@ -274,6 +300,7 @@ function WriteStep({
           <pre className="output expected">{expected}</pre>
         </>
       )}
+      <InputsNote inputs={stage.inputs} />
       <CodeEditor value={code} onChange={setCode} />
       <button type="button" className="run" onClick={run} disabled={!code.trim()}>
         ▶ 実行
@@ -296,6 +323,18 @@ function WriteStep({
             ヒントを見る
           </button>
         ))}
+      {misses >= 3 && !solved && !showAnswer && (
+        <button type="button" className="link-button" onClick={() => setShowAnswer(true)}>
+          お手本を見る
+        </button>
+      )}
+      {showAnswer && !solved && (
+        <div className="hint">
+          <div className="hint-title">📖 お手本（見ながら、自分の手で打ってみよう）</div>
+          <pre className="code-block">{stage.write.answer}</pre>
+        </div>
+      )}
+      <AskClaude stage={stage} step="自分で書く" code={code} result={runner.result} />
       {solved && (
         <button type="button" className="primary clear-button" onClick={onClear}>
           {stage.isBoss ? '🏆 ボス撃破！' : '🎉 ステージクリア！'}

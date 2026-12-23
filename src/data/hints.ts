@@ -38,8 +38,65 @@ export const hintRules: HintRule[] = [
     id: 'zenkaku-symbol',
     title: '記号が全角になっているよ',
     message:
-      '＋ － ＊ ／ ％ ＝ などの全角記号は、Pythonでは使えないよ。半角の + - * / % = に直してね。（引用符の中の文字はOK）',
-    errorPattern: /invalid character '[＋－＊／％＝，．]'/,
+      '＋ － ＊ ／ ％ ＝ ： などの全角記号は、Pythonでは使えないよ。半角の + - * / % = : に直してね。（引用符の中の文字はOK）',
+    errorPattern: /invalid character '[＋－＊／％＝，．：＜＞｛｝［］、。]'/,
+  },
+  {
+    id: 'time-limit',
+    title: 'くり返しが終わらなかったよ',
+    message:
+      'while の条件が、いつまでも「正しい」ままになっていないかな？くり返しの中で、hp = hp - 10 のように箱の中身を変えているか確認しよう。',
+    errorPattern: /TimeLimit/,
+  },
+  {
+    id: 'missing-colon',
+    title: '行の終わりの「:」を忘れているかも',
+    message: 'if・elif・else・for・while・def・try・except の行は、最後に半角の : （コロン）をつけるよ。',
+    errorPattern: /expected ':'/,
+  },
+  {
+    id: 'if-assign',
+    title: '「同じ？」は = を2つ書くよ',
+    message: '1つの = は「箱に入れる」、2つの == は「同じかどうか調べる」だよ。if の中では == を使おう。',
+    errorPattern: /Maybe you meant '=='/,
+  },
+  {
+    id: 'need-indent',
+    title: '字下げが足りないよ',
+    message:
+      'if や for、def の次の行は、行のはじめに半角スペースを4つ入れよう。「→字下げ」ボタンで一度に入るよ。',
+    errorPattern: /expected an indented block/,
+  },
+  {
+    id: 'indent',
+    title: '行のはじめの空白がそろっていないよ',
+    message:
+      'Pythonでは、行のはじめの空白（字下げ）に意味があるんだ。中身の行は同じ数だけ下げて、それ以外の行は左はしから書こう。',
+    errorPattern: /unexpected indent|unindent does not match|TabError/,
+  },
+  {
+    id: 'index',
+    title: 'その番号の中身はないよ',
+    message: 'リストの番号は0から始まるよ。3つ入っていたら、使える番号は 0、1、2 だよ。',
+    errorPattern: /IndexError/,
+  },
+  {
+    id: 'key',
+    title: '辞書にその名前がないよ',
+    message: '辞書に入っている名前と、書いた名前がぴったり同じか確認しよう。',
+    errorPattern: /KeyError/,
+  },
+  {
+    id: 'int-value',
+    title: '数に変えられない文字だよ',
+    message: 'int() で数にできるのは "20" のような数字だけだよ。',
+    errorPattern: /invalid literal for int/,
+  },
+  {
+    id: 'eof',
+    title: 'input() の回数が多いよ',
+    message: '用意された入力より多く input() を書いているみたい。入力の数と同じ回数にしよう。',
+    errorPattern: /EOFError/,
   },
   {
     id: 'unclosed-quote',
@@ -75,16 +132,16 @@ export const hintRules: HintRule[] = [
   },
   {
     id: 'name-error',
-    title: '文字を引用符でかこみ忘れているかも',
+    title: '文字を引用符のかこみ忘れか、箱の名前ちがいかも',
     message:
-      'Pythonは、引用符でかこまれていない言葉を「名前（変数）」だと思ってさがすよ。表示したい文字は "..." でかこもう。',
+      'Pythonは、引用符でかこまれていない言葉を「名前（変数）」だと思ってさがすよ。表示したい文字は "..." でかこもう。箱（変数）のつもりなら、名前のつづりと、先に「名前 = 中身」と書いてあるかを確認してね。',
     errorPattern: /NameError: name '.+' is not defined/,
   },
   {
     id: 'str-plus-int',
     title: '文字と数をそのまま + でつなげられないよ',
     message:
-      '"HP：" + 100 のように、文字と数を + でつなげるとエラーになるよ。数も "100" のように引用符でかこむか、printを分けて書こう。',
+      '"HP：" + 100 のように、文字と数を + でつなげるとエラーになるよ。数も "100" のように引用符でかこむか、printを分けて書こう。入力した文字を計算したいなら int() で数に変えよう。',
     errorPattern: /can only concatenate str|unsupported operand type\(s\) for \+: 'int' and 'str'/,
   },
   {
@@ -92,13 +149,6 @@ export const hintRules: HintRule[] = [
     title: '0 でわり算はできないよ',
     message: '数を 0 でわることはできないんだ。わる数を確認してみよう。',
     errorPattern: /ZeroDivisionError/,
-  },
-  {
-    id: 'indent',
-    title: '行のはじめに空白が入っているよ',
-    message:
-      'Pythonでは、行のはじめの空白（インデント）に意味があるんだ。今はまだ、行の先頭に空白を入れずに書こう。',
-    errorPattern: /IndentationError|unexpected indent/,
   },
   {
     id: 'syntax-generic',

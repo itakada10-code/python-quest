@@ -70,7 +70,7 @@ describe('progress', () => {
     expect(growthOf(save, stages)).toBe('chick');
     expect(isUnlocked(save, stages, 1)).toBe(true);
     expect(isUnlocked(save, stages, 2)).toBe(false);
-    const boss = stages[stages.length - 1];
+    const boss = stages.find((s) => s.isBoss)!;
     save = recordCorrect(save, boss, 'write', '2026-12-11').save;
     expect(growthOf(save, stages)).toBe('adult');
   });

@@ -1,4 +1,4 @@
-import type { Judge } from '../data/types';
+import type { Judge, Stage } from '../data/types';
 import { wrongOutputHints } from '../data/hints';
 
 export interface JudgeResult {
@@ -55,6 +55,15 @@ export function judgeOutput(judge: Judge, stdout: string): JudgeResult {
       return { ok: true };
     }
   }
+}
+
+/** 「自分で書く」の判定：出力が合っていて、お題の書き方も使っていれば正解 */
+export function judgeWrite(write: Stage['write'], code: string, stdout: string): JudgeResult {
+  const v = judgeOutput(write.judge, stdout);
+  if (!v.ok) return v;
+  const source = code.replace(/^\s*#.*$/gm, '');
+  const missing = write.mustUse?.find((m) => !new RegExp(m.pattern).test(source));
+  return missing ? { ok: false, reason: `表示は合っているよ！${missing.message}` } : v;
 }
 
 /** 画面に「期待する出力」として見せる文字列 */

@@ -192,3 +192,18 @@ h3 { font-size: 1rem; margin: 0 0 10px; color: var(--main-dark); }
 .clear-card .xpbar { margin-top: 8px; }
 .reset-confirm { font-size: 0.85rem; color: var(--ng); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 .danger { background: var(--ng); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; min-height: 40px; }
+
+/* ---------- ワールド・質問・入力 ---------- */
+.world summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; min-height: 44px; }
+.world summary::-webkit-details-marker { display: none; }
+.world-title { font-weight: bold; }
+.world-title::before { content: '▸'; display: inline-block; width: 1.1em; color: var(--main); }
+.world[open] .world-title::before { content: '▾'; }
+.world-topic { font-size: 0.8rem; color: var(--muted); }
+.world .stage-list { margin-top: 10px; }
+.howto p { margin: 0; font-size: 0.9rem; line-height: 1.7; }
+.inputs-note { font-size: 0.9rem; margin: 0 0 10px; }
+.inputs-note code { background: #e7e0cd; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+.ask { margin: 10px 0; text-align: center; }
+.ask-text { width: 100%; font-size: 16px; line-height: 1.5; padding: 10px; border: 2px solid #e3dccb; border-radius: 10px; }
+.ask-note { font-size: 0.85rem; line-height: 1.6; margin: 0 0 6px; text-align: left; }

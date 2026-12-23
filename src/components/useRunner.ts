@@ -10,7 +10,7 @@ export function useRunner() {
   const [result, setResult] = useState<RunResult | null>(null);
   const busy = useRef(false);
 
-  const run = useCallback(async (code: string): Promise<RunResult | null> => {
+  const run = useCallback(async (code: string, inputs: string[] = []): Promise<RunResult | null> => {
     if (busy.current) return null;
     busy.current = true;
     try {
@@ -20,7 +20,9 @@ export function useRunner() {
         pythonReady = true;
       }
       setStatus('running');
-      const r = await runPython(code);
+      // 「実行中…」を先に描いてから動かす（終わらないコードだと数秒止まるため）
+      await new Promise((r) => setTimeout(r, 30));
+      const r = await runPython(code, inputs);
       setResult(r);
       setStatus('done');
       return r;

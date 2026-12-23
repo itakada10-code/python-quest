@@ -38,8 +38,22 @@ export interface Stage {
     judge: Judge;
     /** 「ヒントを見る」で出すヒント */
     hint: string;
+    /** 何度か間違えたときに見せるお手本（テストで実際に動かして確認している） */
+    answer: string;
+    /** 出力が合っていても、この書き方を使っていなければ正解にしない */
+    mustUse?: { pattern: string; message: string }[];
   };
+  /** input() に順番に渡す文字（画面に「入力される文字」として見せる） */
+  inputs?: string[];
   xp: { fill: number; write: number };
+}
+
+export interface World {
+  id: string;
+  title: string;
+  /** 学ぶこと（短く） */
+  topic: string;
+  stages: Stage[];
 }
 
 export const BLANK = '____';

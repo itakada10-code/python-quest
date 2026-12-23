@@ -4,35 +4,13 @@
 // アーティファクト版（npm run build:artifact）は .zip を置けないため、標準ライブラリを
 // pyodide/stdlib.json（必要なモジュールのソースだけ）から読み込む。
 import type { PyodideInterface } from 'pyodide';
+import { HARNESS } from './harness';
 
 export interface RunResult {
   stdout: string;
   /** Pythonのエラーメッセージ（なければ null） */
   error: string | null;
 }
-
-const USER_FILENAME = '<あなたのコード>';
-
-const HARNESS = `
-import sys, io, traceback
-
-def __pq_run(code):
-    buf = io.StringIO()
-    old = sys.stdout
-    sys.stdout = buf
-    err = None
-    try:
-        exec(compile(code, ${JSON.stringify(USER_FILENAME)}, "exec"), {"__name__": "__main__"})
-    except SyntaxError as e:
-        err = "".join(traceback.format_exception_only(type(e), e))
-    except BaseException as e:
-        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == ${JSON.stringify(USER_FILENAME)}]
-        where = f"line {frames[-1].lineno}\\n" if frames else ""
-        err = where + "".join(traceback.format_exception_only(type(e), e))
-    finally:
-        sys.stdout = old
-    return buf.getvalue(), err
-`;
 
 let loading: Promise<PyodideInterface> | null = null;
 
@@ -92,15 +70,17 @@ export function loadPython(): Promise<PyodideInterface> {
   return loading;
 }
 
-export async function runPython(code: string): Promise<RunResult> {
+export async function runPython(code: string, inputs: string[] = []): Promise<RunResult> {
   const py = await loadPython();
   const fn = py.globals.get('__pq_run');
-  const res = fn(code);
+  const pyInputs = py.toPy(inputs);
+  const res = fn(code, pyInputs);
   try {
     const [stdout, error] = res.toJs() as [string, string | null | undefined];
     return { stdout, error: error ?? null };
   } finally {
     res.destroy();
+    pyInputs.destroy();
     fn.destroy();
   }
 }
